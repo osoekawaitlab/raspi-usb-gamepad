@@ -1,0 +1,8 @@
+{
+    "name": "raspi-usb-gamepad",
+    "version": "1.0.0",
+    "dependencies": [
+        "gtest"
+    ],
+    "builtin-baseline": "2024.12.16"
+}

@@ -9,38 +9,38 @@ GADGET_DIR="/sys/kernel/config/usb_gadget/gamepad"
 echo "Setting up USB OTG Gamepad..."
 
 # Load required modules
-sudo modprobe libcomposite
-sudo modprobe dwc2
+modprobe libcomposite
+modprobe dwc2
 
 # Create gadget directory
-sudo mkdir -p "$GADGET_DIR"
+mkdir -p "$GADGET_DIR"
 cd "$GADGET_DIR"
 
 # Set device descriptor
-echo 0x1209 | sudo tee idVendor  > /dev/null  # PID.codes community VID (for prototyping only)
-echo 0x0001 | sudo tee idProduct > /dev/null  # Generic test PID
-echo 0x0100 | sudo tee bcdDevice > /dev/null # v1.0.0
-echo 0x0200 | sudo tee bcdUSB    > /dev/null # USB2
+echo 0x1209 | tee idVendor  > /dev/null  # PID.codes community VID (for prototyping only)
+echo 0x0001 | tee idProduct > /dev/null  # Generic test PID
+echo 0x0100 | tee bcdDevice > /dev/null # v1.0.0
+echo 0x0200 | tee bcdUSB    > /dev/null # USB2
 
 # Create English strings
-sudo mkdir -p strings/0x409
-echo "Raspberry Pi Foundation" | sudo tee strings/0x409/manufacturer > /dev/null
-echo "RasPi USB Gamepad" | sudo tee strings/0x409/product > /dev/null
-echo "123456789"               | sudo tee strings/0x409/serialnumber > /dev/null
+mkdir -p strings/0x409
+echo "Raspberry Pi Foundation" | tee strings/0x409/manufacturer > /dev/null
+echo "RasPi USB Gamepad" | tee strings/0x409/product > /dev/null
+echo "123456789"               | tee strings/0x409/serialnumber > /dev/null
 
 # Create HID function
-sudo mkdir -p functions/hid.usb0
+mkdir -p functions/hid.usb0
 cd functions/hid.usb0
 
 # ※ Boot デバイスを名乗らない
-echo 0 | sudo tee protocol   > /dev/null
-echo 0 | sudo tee subclass   > /dev/null
-echo 12 | sudo tee report_length > /dev/null  # Xbox 360 format: 2 bytes buttons + 8 bytes sticks + 2 bytes triggers
+echo 0 | tee protocol   > /dev/null
+echo 0 | tee subclass   > /dev/null
+echo 13 | tee report_length > /dev/null  # 2 bytes buttons + 8 bytes sticks + 2 bytes triggers + 1 byte D-pad
 
 # Extended HID descriptor based on working prototype
 # 11 buttons + 8 axes (matching jstest output)
 # Xbox 360 Controller compatible HID descriptor
-sudo python3 -c "
+python3 -c "
 report_desc = [
     0x05, 0x01,        # Usage Page (Generic Desktop)
     0x09, 0x05,        # Usage (Game Pad)
@@ -165,16 +165,16 @@ with open('report_desc', 'wb') as f:
 
 # Create configuration
 cd "$GADGET_DIR"
-sudo mkdir -p configs/c.1/strings/0x409
-echo "Config 1: HID Gamepad" | sudo tee configs/c.1/strings/0x409/configuration > /dev/null
-echo 250 | sudo tee configs/c.1/MaxPower > /dev/null
+mkdir -p configs/c.1/strings/0x409
+echo "Config 1: HID Gamepad" | tee configs/c.1/strings/0x409/configuration > /dev/null
+echo 250 | tee configs/c.1/MaxPower > /dev/null
 
 # Link function to configuration
-sudo ln -sf "$GADGET_DIR/functions/hid.usb0" "$GADGET_DIR/configs/c.1/"
+ln -sf "$GADGET_DIR/functions/hid.usb0" "$GADGET_DIR/configs/c.1/"
 
 # Enable gadget
 UDC_DEVICE=$(ls /sys/class/udc/ | head -n 1)
-echo "$UDC_DEVICE" | sudo tee UDC > /dev/null
+echo "$UDC_DEVICE" | tee UDC > /dev/null
 
 echo "USB OTG Gamepad setup completed!"
 echo "Connect the Pi's USB port (not power) to your computer"
